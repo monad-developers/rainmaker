@@ -162,7 +162,7 @@ pub async fn main() -> anyhow::Result<()> {
                 (addresses, amounts)
             }
         }
-        DistributionType::ERC20 => {
+        DistributionType::ERC20 | DistributionType::ERC20Batch => {
             let addresses_file = config.core.addresses_file.as_ref().expect(&format!(
                 "Addresses file must be specified for distribution type {:?}",
                 config.core.distribution_type
@@ -279,6 +279,22 @@ pub async fn main() -> anyhow::Result<()> {
             builder = Box::new(builders::erc20::ERC20TransferBuilder {
                 signer: signer.clone(),
                 provider: Box::new(provider.clone()),
+                token_address: erc20_config.token_address,
+                recipients: addresses,
+                amounts,
+                decimals: erc20_config.decimal,
+            });
+            distributor = Box::new(distributors::finite::FiniteGroupDistributor { signer });
+        }
+        DistributionType::ERC20Batch => {
+            let erc20_config = config.erc20.expect(&format!(
+                "ERC20 config must be set for distribution type {:?}",
+                config.core.distribution_type
+            ));
+            builder = Box::new(builders::erc20::ERC20BatchTransferBuilder {
+                signer: signer.clone(),
+                provider: Box::new(provider.clone()),
+                contract_address: erc20_config.batch_sender_address,
                 token_address: erc20_config.token_address,
                 recipients: addresses,
                 amounts,
