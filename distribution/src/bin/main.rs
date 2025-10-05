@@ -162,6 +162,59 @@ pub async fn main() -> anyhow::Result<()> {
                 (addresses, amounts)
             }
         }
+        DistributionType::ERC20 => {
+            let addresses_file = config.core.addresses_file.as_ref().expect(&format!(
+                "Addresses file must be specified for distribution type {:?}",
+                config.core.distribution_type
+            ));
+            let address_data = read_addresses_file(&addresses_file)?;
+            // Check if we have amounts from file
+            let have_amounts_from_file = address_data[0].1.is_some();
+
+            if have_amounts_from_file {
+                // Use file amounts
+                let addresses = address_data
+                    .iter()
+                    .map(|(addr, _)| *addr)
+                    .collect::<Vec<_>>();
+                let amounts = address_data
+                    .iter()
+                    .map(|(_, amt)| amt.expect("Amount must be set in file"))
+                    .collect::<Vec<_>>();
+                (addresses, amounts)
+            } else {
+                // Use config amounts
+                let erc20_config = config.erc20.as_ref().expect(&format!(
+                    "ERC20 config must be set for distribution type {:?}",
+                    config.core.distribution_type
+                ));
+                let addresses = address_data
+                    .iter()
+                    .map(|(addr, _)| *addr)
+                    .collect::<Vec<_>>();
+
+                let amounts = if erc20_config.amount_per_address_low
+                    == erc20_config.amount_per_address_high
+                {
+                    // Fixed amount
+                    vec![erc20_config.amount_per_address_low; addresses.len()]
+                } else {
+                    // Random amount in range
+                    let mut rng = rand::rng();
+                    addresses
+                        .iter()
+                        .map(|_| {
+                            rng.random_range(
+                                erc20_config.amount_per_address_low
+                                    ..=erc20_config.amount_per_address_high,
+                            )
+                        })
+                        .collect()
+                };
+
+                (addresses, amounts)
+            }
+        }
         DistributionType::NFTMint => {
             let addresses_file = config.core.addresses_file.as_ref().expect(&format!(
                 "Addresses file must be specified for distribution type {:?}",
@@ -215,6 +268,21 @@ pub async fn main() -> anyhow::Result<()> {
                 contract_address: config.token.unwrap().batch_sender_address,
                 recipients: addresses,
                 amounts,
+            });
+            distributor = Box::new(distributors::finite::FiniteGroupDistributor { signer });
+        }
+        DistributionType::ERC20 => {
+            let erc20_config = config.erc20.expect(&format!(
+                "ERC20 config must be set for distribution type {:?}",
+                config.core.distribution_type
+            ));
+            builder = Box::new(builders::erc20::ERC20TransferBuilder {
+                signer: signer.clone(),
+                provider: Box::new(provider.clone()),
+                token_address: erc20_config.token_address,
+                recipients: addresses,
+                amounts,
+                decimals: erc20_config.decimal,
             });
             distributor = Box::new(distributors::finite::FiniteGroupDistributor { signer });
         }

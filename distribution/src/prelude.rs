@@ -34,6 +34,7 @@ pub use tracing::{debug, error, info};
 pub enum DistributionType {
     NativeDirect,
     NativeBatch,
+    ERC20,
     NFTMint,
     Swapper,
 }
@@ -49,6 +50,7 @@ impl FromStr for DistributionType {
             "native-batch" | "native_batch" | "nativebatch" | "NativeBatch" => {
                 DistributionType::NativeBatch
             }
+            "erc20" => DistributionType::ERC20,
             "swapper" | "Swapper" => DistributionType::Swapper,
             "nft-mint" | "nft_mint" | "nftmint" | "NFTMint" => DistributionType::NFTMint,
             x => return Err(anyhow::anyhow!("Unknown distribution type: {}", x)),
@@ -84,6 +86,14 @@ pub struct TokenConfig {
 }
 
 #[derive(Debug, Deserialize)]
+pub struct ERC20 {
+    pub token_address: Address,
+    pub decimal: u8,
+    pub amount_per_address_low: f64,
+    pub amount_per_address_high: f64,
+}
+
+#[derive(Debug, Deserialize)]
 pub struct NFTConfig {
     pub token_address: Address,
     pub soulbound: bool,
@@ -102,6 +112,7 @@ pub struct UnifiedConfig {
     pub core: CoreConfig,
     pub token: Option<TokenConfig>,
     pub nft: Option<NFTConfig>,
+    pub erc20: Option<ERC20>,
     pub swapper: Option<SwapperConfig>,
 }
 
