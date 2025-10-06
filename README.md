@@ -50,6 +50,8 @@ core:
 - `native-batch` - Batched native token transfers (via batch sender contract)
 - `nft-mint` - NFT minting (via batch minting function)
 - `swapper` - Uniswap V2 swaps (continuous)
+- `erc20-direct` - Direct ERC20 token transfers 
+- `erc20-batch` - Batched ERC20 token transfers (via batch sender contract)
 
 ### Token Settings (Optional)
 For native token distributions:
@@ -76,6 +78,18 @@ swapper:
   swapper_address: "0x..."                    # Swapper contract address
   max_swaps: 10000                            # Maximum swaps to execute
 ```
+### ERC20 Settings (Optional)
+For swapper interactions:
+```yaml
+erc20:
+  token_address: "0x..."                    # ERC20 contract address
+  decimal: 6                                # ERC20 token decimal
+  amount_per_address_low: 1                 # Min amount per address
+  amount_per_address_high: 1                # Max amount per address
+  batch_sender_address: "0x..."             # Batch sender contract address (optional)
+```
+
+
 
 ## Address File Format
 

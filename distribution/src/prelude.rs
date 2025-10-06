@@ -34,6 +34,8 @@ pub use tracing::{debug, error, info};
 pub enum DistributionType {
     NativeDirect,
     NativeBatch,
+    ERC20,
+    ERC20Batch,
     NFTMint,
     Swapper,
 }
@@ -48,6 +50,12 @@ impl FromStr for DistributionType {
             }
             "native-batch" | "native_batch" | "nativebatch" | "NativeBatch" => {
                 DistributionType::NativeBatch
+            }
+            "erc20-direct" | "erc20_direct" | "erc20direct" | "ERC20Direct" => {
+                DistributionType::ERC20
+            }
+            "erc20-batch" | "erc20_batch" | "erc20batch" | "ERC20Batch" => {
+                DistributionType::ERC20Batch
             }
             "swapper" | "Swapper" => DistributionType::Swapper,
             "nft-mint" | "nft_mint" | "nftmint" | "NFTMint" => DistributionType::NFTMint,
@@ -84,6 +92,15 @@ pub struct TokenConfig {
 }
 
 #[derive(Debug, Deserialize)]
+pub struct ERC20 {
+    pub token_address: Address,
+    pub decimal: u8,
+    pub amount_per_address_low: f64,
+    pub amount_per_address_high: f64,
+    pub batch_sender_address: Address,
+}
+
+#[derive(Debug, Deserialize)]
 pub struct NFTConfig {
     pub token_address: Address,
     pub soulbound: bool,
@@ -102,6 +119,7 @@ pub struct UnifiedConfig {
     pub core: CoreConfig,
     pub token: Option<TokenConfig>,
     pub nft: Option<NFTConfig>,
+    pub erc20: Option<ERC20>,
     pub swapper: Option<SwapperConfig>,
 }
 
